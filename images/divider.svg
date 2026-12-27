@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 900 40" width="900" height="40" role="img"><title>divider</title><defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+<feGaussianBlur stdDeviation="3" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c0c0f"/>
+<stop offset=".7" stop-color="#050507"/><stop offset="1" stop-color="#16060a"/></linearGradient>
+<style>.led{animation:run 7s linear infinite}@keyframes run{to{stroke-dashoffset:-1000}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style></defs><path d="M0,20H400L416,28M900,20H500L484,28" fill="none" stroke="#8f0a1c" stroke-width="1.5"/><path d="M400,20H0M500,20H900" fill="none" stroke="#ff1a35" stroke-width="2.5" pathLength="1000" stroke-dasharray="90 410"><animate attributeName="stroke-dashoffset" dur="4s" repeatCount="indefinite" values="500;0"/></path><g><g transform="translate(450,20) scale(0.7)"><path d="M0,-5L-4,-14L-7,-6C-18,-8 -28,-20 -50,-18Q-43,-7 -41,6Q-34,-3 -26,8Q-18,1 -12,10Q-5,8 0,19Q5,8 12,10Q18,1 26,8Q34,-3 41,6Q43,-7 50,-18C28,-20 18,-8 7,-6L4,-14Z" fill="#ff1a35" filter="url(#glow)"><animateTransform attributeName="transform" type="scale" dur="1.6s" repeatCount="indefinite" values="1,1;.82,.55;1,1"/></path></g></g></svg>
