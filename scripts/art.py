@@ -113,41 +113,32 @@ def header():
     save("header.svg", panel(h, body, "Dele: a caped figure above a gothic city under a red moon", defs=defs))
 
 
-def mirror(d_left):
-    return f'<g>{d_left}</g><g transform="scale(-1,1)">{d_left}</g>'
-
-
-def vigil():
-    """Close-up of the masked figure in front of an LED ring."""
-    h = 400
-    half = lambda d, fill, more="": mirror(f'<path d="{d}" fill="{fill}" {more}/>')
-    cape = half("M0,-196L-40,-214Q-60,-196 -118,-178Q-196,-160 -232,-112Q-262,-60 -282,20H0Z", "#0a0a0d")
-    folds = half("M-70,-188Q-130,-90 -128,20H-168Q-160,-90 -96,-182ZM-150,-168Q-214,-90 -226,20H-250Q-236,-90 -176,-158Z", "#141418")
-    chest = half("M0,-150L-54,-176Q-72,-110 -84,20H0Z", "#131317") + half("M0,-122L-46,-146L-62,-86L0,-66Z", "#1c1c21")
-    collar = half("M0,-150L-58,-190L-44,-222L0,-184Z", "#1f1f25")
-    head = half("M0,-352Q-20,-354 -34,-346L-52,-420L-62,-318Q-64,-280 -54,-246L-26,-200L0,-194Z", "#101014")
-    planes = (half("M-36,-340L-52,-408L-59,-318L-46,-300Z", "#1d1d22") + half("M0,-344L-24,-340L-34,-302L0,-284Z", "#1a1a1f")
-              + half("M0,-284L-11,-262L-8,-246L0,-242Z", "#26262d") + half("M-56,-296L-36,-272L-42,-240L-52,-250Z", "#1b1b20")
-              + half("M0,-238L-30,-244L-36,-230L-22,-206L0,-200Z", "#34343b") + half("M0,-224L-15,-222L-13,-219L0,-219Z", "#0d0d10"))
-    brow = half("M0,-280L-46,-306L-48,-296L-12,-268L0,-272Z", INK)
-    eyes = half("M-14,-277L-42,-292L-37,-277L-20,-271Z", "#ff5063", 'filter="url(#glow)"')
-    rim = mirror(f'<path d="M-34,-346L-52,-420L-62,-318Q-64,-280 -54,-246L-42,-224M-44,-214Q-60,-196 -118,-178Q-196,-160 -232,-112Q-262,-60 -282,20" '
-                 f'fill="none" stroke="{RED}" stroke-width="2.2" stroke-linejoin="round"/>')
-    figure = f'<g transform="translate(450,396) scale(.86)">{cape}{folds}{chest}{collar}{head}{planes}{brow}{eyes}{rim}</g>'
-    ring = (f'<circle cx="450" cy="196" r="164" fill="{RED}" opacity=".1" filter="url(#wide)"/>'
-            f'<circle cx="450" cy="196" r="164" fill="none" stroke="{RED}" stroke-width="20" opacity=".5" filter="url(#wide)">'
-            f'<animate attributeName="opacity" dur="5s" repeatCount="indefinite" values=".5;.8;.5"/></circle>'
-            f'<circle cx="450" cy="196" r="164" fill="none" stroke="{RED}" stroke-width="6"/>'
-            f'<circle cx="450" cy="196" r="164" fill="none" stroke="#ffa0aa" stroke-width="1.6"/>'
-            f'<circle cx="450" cy="196" r="182" fill="none" stroke="{SLATE}" stroke-width="1" stroke-dasharray="2 9"/>')
-    spots = [(236, 92, .8, -40, 18, 9), (150, 170, .5, 40, -20, 7), (92, 74, .32, 30, 18, 8), (300, 40, .36, -26, 20, 6),
-             (196, 246, .3, -24, -20, 7), (668, 84, .7, 40, 20, 10), (754, 176, .46, -40, -18, 8), (820, 70, .34, -30, 22, 7),
-             (606, 34, .3, 24, 16, 6), (712, 256, .28, 26, -18, 8)]
-    bats = "".join(bat(x, y, k, "#1d1d22", .36 + k / 4, (dx, dy, t), f'stroke="{BLOOD}" stroke-width="1.6"') for x, y, k, dx, dy, t in spots)
-    defs = ('<filter id="wide" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>'
-            '<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
-            f'<mask id="m"><rect width="{W}" height="{h}" fill="url(#fade)"/></mask>')
-    save("vigil.svg", svg(W, h, f'<g mask="url(#m)">{ring}{bats}{figure}</g>', "A masked, caped figure with red eyes in front of a red LED ring, bats around", defs))
+def emblem():
+    """Large neon bat emblem."""
+    h = 300
+    right = [(8, -50), "L", (17, -86), "L", (28, -42), "C", (44, -34), (62, -34), (76, -42), "C", (98, -56), (104, -80), (92, -108),
+             "C", (190, -104), (292, -62), (350, 28), "C", (300, 2), (246, 8), (216, 50), "C", (184, 22), (132, 26), (106, 64),
+             "C", (70, 50), (24, 66), (0, 122)]
+    pts = [p for p in right if p != "L" and p != "C"]
+    d = "M0,-50L" + " ".join(p if isinstance(p, str) else f"{p[0]},{p[1]}" for p in right)
+    # walk the same outline backwards, mirrored, to close the left half
+    segs, cur, i = [], pts[0], 1
+    for cmd in [p for p in right if isinstance(p, str)]:
+        n = 3 if cmd == "C" else 1
+        segs.append((cmd, cur, pts[i:i + n]))
+        cur, i = pts[i + n - 1], i + n
+    for cmd, start, ps in reversed(segs):
+        back = ps[:-1][::-1] + [start]
+        d += cmd + " ".join(f"{-x},{y}" for x, y in back)
+    d += "Z"
+    pulse = '<animate attributeName="opacity" dur="4s" repeatCount="indefinite" values=".55;.95;.55"/>'
+    body = (f'<g transform="translate(450,142)" stroke-linejoin="miter" stroke-miterlimit="8">'
+            f'<path d="{d}" fill="{RED}" stroke="{RED}" stroke-width="10" opacity=".55" filter="url(#wide)">{pulse}</path>'
+            f'<path d="{d}" fill="url(#wing)" stroke="{RED}" stroke-width="6"/>'
+            f'<path d="{d}" fill="none" stroke="#ff8a96" stroke-width="1.4"/></g>')
+    defs = ('<filter id="wide" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="15"/></filter>'
+            f'<linearGradient id="wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{INK}"/><stop offset="1" stop-color="#1d060b"/></linearGradient>')
+    save("emblem.svg", svg(W, h, body, "Neon red bat emblem", defs))
 
 
 # ---------- small pieces ----------
@@ -247,7 +238,7 @@ def stack():
 
 
 if __name__ == "__main__":
-    header(); vigil(); typing(); divider(); footer(); stack()
+    header(); emblem(); typing(); divider(); footer(); stack()
     button("facebook", "Facebook", "facebook")
     button("instagram", "Instagram", "instagram")
     button("email", "Email", "gmail")

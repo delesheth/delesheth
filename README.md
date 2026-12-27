@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/delesheth"><img src="images/vigil.svg" width="640" alt="A masked, caped figure with red eyes in front of a red LED ring, bats around"></a>
+  <a href="https://github.com/delesheth"><img src="images/emblem.svg" width="640" alt="Neon red bat emblem"></a>
 </p>
 
 <img src="images/divider.svg" width="100%" alt="">
