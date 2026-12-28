@@ -1,22 +1,14 @@
 <p align="center">
-  <a href="https://github.com/delesheth"><img src="images/header.svg" alt="Dele: a caped figure above a gothic city under a red moon" width="100%"></a>
+  <a href="https://github.com/delesheth"><img src="images/header.svg" alt="Dele, carved into black rock beside a fractured bat with red light in its cracks" width="100%"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/delesheth"><img src="images/typing.svg" alt="Building AI teams you can watch at work. TypeScript, React Three Fiber, Node.js." width="640"></a>
-</p>
+<p align="center">Building AI teams you can watch at work.</p>
 
 <p align="center">
   <a href="https://www.facebook.com/quanganhngx"><img src="images/btn-facebook.svg" height="44" alt="Facebook"></a>
   <a href="https://www.instagram.com/d_shethh/"><img src="images/btn-instagram.svg" height="44" alt="Instagram"></a>
   <a href="mailto:quanganhngx@gmail.com"><img src="images/btn-email.svg" height="44" alt="Email"></a>
 </p>
-
-<p align="center">
-  <a href="https://github.com/delesheth"><img src="images/emblem.svg" width="640" alt="Neon red bat emblem"></a>
-</p>
-
-<img src="images/divider.svg" width="100%" alt="">
 
 ### Projects
 
@@ -35,5 +27,3 @@
 ### Contribution
 
 <img src="images/city.svg" width="100%" alt="The last 26 weeks of contributions as an isometric city at night">
-
-<img src="images/footer.svg" width="100%" alt="">
