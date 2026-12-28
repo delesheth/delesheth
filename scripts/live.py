@@ -5,9 +5,10 @@ Needs GITHUB_TOKEN. The daily workflow runs this:  python scripts/live.py
 import datetime as dt
 import json
 import os
+import random
 import urllib.request
 
-from common import ASH, BLOOD, FOG, INK, IRON, RED, SLATE, STEEL, panel, save, text
+from common import ASH, BLOOD, FOG, INK, IRON, RED, SLATE, STEEL, W, bat, panel, save, text
 
 LOGIN = os.environ.get("PROFILE_LOGIN", "delesheth")
 QUERY = """query($login:String!){user(login:$login){contributionsCollection{totalCommitContributions totalPullRequestContributions
@@ -44,65 +45,69 @@ def stats(user):
     body = ""
     for i, (n, label) in enumerate(tiles):
         x = 34 + i * 168
-        body += text(x, 68, f"{n:,}", 40, FOG) + text(x, 92, label, 16, ASH)
+        body += (f'<path d="M{x},34v58" stroke="{RED}" stroke-width="3"/>' + text(x + 14, 66, f"{n:,}", 36, FOG, "bold")
+                 + text(x + 14, 90, label, 16, ASH))
     # contributions per week, whole year
-    base, top = 240, 160
+    base, top = 236, 146
     totals = [sum(d["contributionCount"] for d in w) for w in weeks]
     peak, step = max(max(totals), 1), 832 / len(totals)
-    body += text(34, 138, "Contributions per week, last 12 months", 15, ASH)
+    body += text(34, 130, "Contributions per week, last 12 months", 15, ASH)
     body += f'<path d="M34,{base + .5}H866" stroke="{SLATE}"/>'
     seen = None
     for i, (n, w) in enumerate(zip(totals, weeks)):
         x, height = 34 + i * step, n / peak * (base - top)
         if n:
-            body += f'<rect x="{x + 1.5:.1f}" y="{base - height:.1f}" width="{step - 3:.1f}" height="{height:.1f}" fill="{RED if n == peak else SLATE}"/>'
+            body += f'<rect x="{x + 1.5:.1f}" y="{base - height:.1f}" width="{step - 3:.1f}" height="{height:.1f}" fill="{RED}"/>'
         if n == peak:
-            body += text(x + step / 2, base - height - 7, n, 15, FOG, "medium", "middle")
+            body += text(x + step / 2, base - height - 7, n, 15, FOG, "bold", "middle")
         month = dt.date.fromisoformat(w[0]["date"])
         if month.month != seen and month.day <= 7 and i < len(totals) - 2:
             body += text(x, base + 20, month.strftime("%b"), 14, ASH)
             seen = month.month
-    save("stats.svg", panel(280, body, "Last 12 months: " + ", ".join(f"{n} {label}" for n, label in tiles)))
+    save("stats.svg", panel(274, body, "Last 12 months: " + ", ".join(f"{n} {label}" for n, label in tiles)))
 
 
 def city(user):
-    """The last 26 weeks as blocks of black stone. One lot per day; the height is that day's contributions."""
+    """The last 26 weeks as a city block. One lot per day; the height is that day's contributions."""
     weeks = user["contributionsCollection"]["contributionCalendar"]["weeks"][-26:]
     peak = max([d["contributionCount"] for w in weeks for d in w["contributionDays"]] + [1])
-    hw, hh, ox, oy, h = 24, 10.5, 210, 140, 490
-    body, blocks = "", ""
+    hw, hh, ox, oy, h = 24, 10.5, 210, 140, 500
+    rng = random.Random(7)
+    body = "".join(f'<circle cx="{rng.randint(10, 890)}" cy="{rng.randint(12, 170)}" r="{rng.choice([.7, 1, 1.4])}" fill="{ASH}" opacity=".6"/>' for _ in range(46))
+    body += bat(150, 330, .5, "#24242a", .5, (50, -26, 9)) + bat(330, 100, .34, "#24242a", .4, (-40, 18, 7)) + bat(96, 236, .28, "#24242a", .36, (36, 20, 6))
     for i, w in enumerate(weeks):
         for day in w["contributionDays"]:
             j = (dt.date.fromisoformat(day["date"]).weekday() + 1) % 7
             n = day["contributionCount"]
             x, y = ox + (i - j) * hw, oy + (i + j) * hh
-            z = 0 if not n else 12 + n / peak * 134
-            a, b = hw * .88, hh * .88
+            z = 3 if not n else 16 + n / peak * 130
+            a, b = hw * .86, hh * .86
             left = f"M{x - a:.1f},{y - z:.1f}L{x:.1f},{y + b - z:.1f}V{y + b:.1f}L{x - a:.1f},{y:.1f}Z"
             right = f"M{x + a:.1f},{y - z:.1f}L{x:.1f},{y + b - z:.1f}V{y + b:.1f}L{x + a:.1f},{y:.1f}Z"
             roof = f"M{x:.1f},{y - b - z:.1f}L{x + a:.1f},{y - z:.1f}L{x:.1f},{y + b - z:.1f}L{x - a:.1f},{y - z:.1f}Z"
             if not n:
-                blocks += f'<path d="{roof}" fill="{INK}" stroke="{IRON}" stroke-width=".8"/>'
-            elif n == peak:
-                blocks += (f'<path d="{left}" fill="url(#hot)"/><path d="{right}" fill="url(#hotside)"/>'
-                           f'<path d="{roof}" fill="{RED}"/>')
-                body = (f'<ellipse cx="{x:.1f}" cy="{y - z / 2:.1f}" rx="120" ry="{z / 2 + 60:.0f}" fill="url(#ember)"/>')
-            else:
-                blocks += (f'<path d="{left}" fill="url(#face)"/><path d="{right}" fill="#0f0f11"/>'
-                           f'<path d="{roof}" fill="#55555c"/>')
-    defs = (f'<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36363b"/><stop offset="1" stop-color="#18181a"/></linearGradient>'
-            f'<linearGradient id="hot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{RED}"/><stop offset=".9" stop-color="#22070b"/></linearGradient>'
-            f'<linearGradient id="hotside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BLOOD}"/><stop offset=".8" stop-color="#120507"/></linearGradient>'
-            f'<radialGradient id="ember"><stop offset="0" stop-color="{RED}" stop-opacity=".3"/><stop offset="1" stop-color="{RED}" stop-opacity="0"/></radialGradient>'
-            '<filter id="grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="4" seed="3"/>'
-            '<feColorMatrix values="1.7 0 0 0 .1  1.7 0 0 0 .1  1.7 0 0 0 .1  0 0 0 0 1" result="n"/>'
-            '<feComposite in="SourceGraphic" in2="n" operator="arithmetic" k1="1"/></filter>')
+                body += f'<path d="{left}{right}" fill="{INK}"/><path d="{roof}" fill="{IRON}" stroke="{STEEL}" stroke-width=".6"/>'
+                continue
+            body += (f'<path d="{left}" fill="#1a1a1f"/><path d="{right}" fill="#0d0d10"/>'
+                     f'<path d="{roof}" fill="{BLOOD}" stroke="{RED}" stroke-width="1.6"/>'
+                     f'<path d="M{x:.1f},{y + b - z:.1f}V{y + b:.1f}" stroke="{RED}" stroke-width="1" opacity=".7"/>')
+            win = ""
+            for k in range(int((z - 10) // 11)):
+                for side in (-1, 1):
+                    for f in (.3, .66):
+                        if rng.random() < .55:
+                            wx = x + side * a * f
+                            wy = y - z + b * (1 - f) + 7 + k * 11
+                            win += f"M{wx - 1.8:.1f},{wy + side * .8:.1f}l3.6,{-side * 1.6:.1f}v5l-3.6,{side * 1.6:.1f}z"
+            if win:
+                blink = (f'<animate attributeName="opacity" dur="{rng.randint(4, 9)}s" repeatCount="indefinite" values="1;.45;1"/>'
+                         if rng.random() < .4 else "")
+                body += f'<path d="{win}" fill="{RED}">{blink}</path>'
     first, last = weeks[0]["contributionDays"][0]["date"], weeks[-1]["contributionDays"][-1]["date"]
     span = f"{dt.date.fromisoformat(first):%b %Y} to {dt.date.fromisoformat(last):%b %Y}"
-    body += (f'<g filter="url(#grain)">{blocks}</g>' + text(866, 48, "Contribution city", 22, FOG, "medium", "end")
-             + text(866, 72, span, 16, ASH, anchor="end")
-             + text(34, h - 52, "One lot per day.", 16, ASH) + text(34, h - 30, f"Tallest tower: {peak} contributions.", 16, ASH))
-    save("city.svg", panel(h, body, f"Contributions as a city, {span}. Busiest day: {peak}", defs=defs))
+    body += (text(866, 48, "CONTRIBUTION CITY", 20, FOG, "bold", "end", 2) + text(866, 72, span, 16, ASH, anchor="end")
+             + text(34, h - 50, "One lot per day.", 15, ASH) + text(34, h - 30, f"Tallest tower: {peak} contributions.", 15, ASH))
+    save("city.svg", panel(h, body, f"Contributions as a city, {span}. Busiest day: {peak}"))
 
 
 if __name__ == "__main__":
