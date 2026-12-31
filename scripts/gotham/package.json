@@ -1,0 +1,13 @@
+{
+  "name": "gotham-studio",
+  "private": true,
+  "type": "module",
+  "description": "Films the profile's Gotham scenes into looping WebP",
+  "scripts": {
+    "render": "node render.mjs",
+    "preview": "node render.mjs --preview"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
