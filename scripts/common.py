@@ -69,29 +69,27 @@ def bat(x, y, scale, fill=INK, flap=0.5, drift=None, extra=""):
             f'values="1,1;.82,.55;1,1"/></path></g></g>')
 
 
+_WING = ("M0,-50L8,-50L17,-92L28,-42C44,-32 62,-34 76,-44C98,-58 104,-84 92,-114C190,-112 292,-66 350,34C300,8 246,12 216,56"
+         "C184,28 132,32 106,72C70,58 24,74 0,136Z")
+
+
+def emblem(x, y, half, fill=INK):
+    """The bat emblem, half a wingspan wide on each side of (x, y)."""
+    k = half / 350
+    return f'<g fill="{fill}" transform="translate({x},{y}) scale({k:.3f},{k * 1.2:.3f})"><path d="{_WING}"/><path transform="scale(-1,1)" d="{_WING}"/></g>'
+
+
 DEFS = f"""<filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
 <feGaussianBlur stdDeviation="3" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b"/>
 <feMerge><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
 <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{COAL}"/>
 <stop offset=".7" stop-color="{INK}"/><stop offset="1" stop-color="#16060a"/></linearGradient>
-<style>.led{{animation:run 7s linear infinite}}@keyframes run{{to{{stroke-dashoffset:-1000}}}}
-@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"""
-
-
-def led_frame(h, w=W, c=18):
-    """Panel edge: a dim red strip with a bright segment travelling around it."""
-    d = chamfer(3, 3, w - 6, h - 6, c)
-    run = f'd="{d}" fill="none" stroke="{RED}" pathLength="1000" stroke-dasharray="190 810" class="led"'
-    return (f'<path d="{d}" fill="none" stroke="{BLOOD}" stroke-width="1.5"/>'
-            f'<path {run} stroke-width="6" opacity=".45" filter="url(#soft)"/>'
-            f'<path {run} stroke-width="2.5"/>')
+<style>@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>"""
 
 
 def panel(h, body, title, w=W, defs=""):
-    clip = f'<clipPath id="card"><path d="{chamfer(3, 3, w - 6, h - 6, 18)}"/></clipPath>'
-    return svg(w, h, f'<g clip-path="url(#card)"><rect width="{w}" height="{h}" fill="url(#panel)"/>{body}</g>'
-               + led_frame(h, w), title, clip + defs)
+    return svg(w, h, f'<rect width="{w}" height="{h}" fill="url(#panel)"/>{body}', title, defs)
 
 
 def svg(w, h, body, title, defs=""):

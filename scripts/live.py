@@ -8,7 +8,7 @@ import os
 import random
 import urllib.request
 
-from common import ASH, BLOOD, FOG, INK, IRON, RED, SLATE, STEEL, W, bat, panel, save, text
+from common import ASH, BLOOD, EMBER, FOG, INK, IRON, RED, SLATE, STEEL, W, bat, emblem, panel, save, text
 
 LOGIN = os.environ.get("PROFILE_LOGIN", "delesheth")
 QUERY = """query($login:String!){user(login:$login){contributionsCollection{totalCommitContributions totalPullRequestContributions
@@ -67,14 +67,38 @@ def stats(user):
     save("stats.svg", panel(274, body, "Last 12 months: " + ", ".join(f"{n} {label}" for n, label in tiles)))
 
 
+def rain(rng, h, n):
+    """Two sheets of rain, each drawn twice so the fall repeats without a jump."""
+    out = ""
+    for k, (count, length, dur, alpha) in enumerate([(n, 26, 1.1, .20), (n // 2, 40, .8, .28)]):
+        d = "".join(f"M{x},{y}l{-length * .16:.1f},{length}" for x, y in ((rng.randint(0, W + 60), rng.randint(0, h)) for _ in range(count)))
+        out += (f'<g stroke="#ff9aa4" stroke-width="{.8 + k * .3:.1f}" opacity="{alpha}"><animateTransform attributeName="transform" type="translate" '
+                f'dur="{dur}s" repeatCount="indefinite" from="0,0" to="{-h * .16:.1f},{h}"/><path d="{d}"/>'
+                f'<path transform="translate({h * .16:.1f},{-h})" d="{d}"/></g>')
+    return out
+
+
+def signal(x, y, lx, ly):
+    """The bat signal: a lamp at (lx, ly) and its disc on the clouds at (x, y)."""
+    flick = '<animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes="0;.03;.05;.07;.09;.5;.9;.94;1" values=".15;1;.4;1;.9;1;.9;.15;.15"/>'
+    return (f'<g>{flick}<path d="M{lx - 4},{ly}L{x - 50},{y + 12}L{x + 50},{y + 12}L{lx + 4},{ly}Z" fill="url(#beam)"/>'
+            f'<ellipse cx="{x}" cy="{y}" rx="92" ry="74" fill="{RED}" opacity=".28" filter="url(#fog)"/>'
+            f'<ellipse cx="{x}" cy="{y}" rx="54" ry="46" fill="#e8152d"/>{emblem(x, y - 1, 43)}'
+            f'<circle cx="{lx}" cy="{ly}" r="4" fill="#ffd5d9"/></g>')
+
+
 def city(user):
     """The last 26 weeks as a city block. One lot per day; the height is that day's contributions."""
     weeks = user["contributionsCollection"]["contributionCalendar"]["weeks"][-26:]
-    peak = max([d["contributionCount"] for w in weeks for d in w["contributionDays"]] + [1])
+    busiest = max(d["contributionCount"] for w in weeks for d in w["contributionDays"])
+    peak = max(busiest, 1)
     hw, hh, ox, oy, h = 24, 10.5, 210, 140, 500
     rng = random.Random(7)
     body = "".join(f'<circle cx="{rng.randint(10, 890)}" cy="{rng.randint(12, 170)}" r="{rng.choice([.7, 1, 1.4])}" fill="{ASH}" opacity=".6"/>' for _ in range(46))
-    body += bat(150, 330, .5, "#24242a", .5, (50, -26, 9)) + bat(330, 100, .34, "#24242a", .4, (-40, 18, 7)) + bat(96, 236, .28, "#24242a", .36, (36, 20, 6))
+    body += "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .16:.0f}" fill="{EMBER}" opacity=".75" filter="url(#fog)"><animateTransform attributeName="transform" '
+                    f'type="translate" dur="{t}s" repeatCount="indefinite" values="0,0;{m},0;0,0"/></ellipse>' for x, y, r, t, m in [(560, 70, 210, 34, 60), (240, 96, 170, 42, -50)])
+    body += signal(450, 88, 330, 300)
+    body += bat(150, 330, .5, "#24242a", .5, (50, -26, 9)) + bat(290, 70, .34, "#24242a", .4, (-40, 18, 7)) + bat(96, 236, .28, "#24242a", .36, (36, 20, 6))
     for i, w in enumerate(weeks):
         for day in w["contributionDays"]:
             j = (dt.date.fromisoformat(day["date"]).weekday() + 1) % 7
@@ -103,11 +127,17 @@ def city(user):
                 blink = (f'<animate attributeName="opacity" dur="{rng.randint(4, 9)}s" repeatCount="indefinite" values="1;.45;1"/>'
                          if rng.random() < .4 else "")
                 body += f'<path d="{win}" fill="{RED}">{blink}</path>'
+    body += "".join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="34" fill="{RED}" opacity=".10" filter="url(#fog)"><animateTransform attributeName="transform" '
+                    f'type="translate" dur="{t}s" repeatCount="indefinite" values="0,0;{m},0;0,0"/></ellipse>' for x, y, r, t, m in [(330, 330, 260, 26, 70), (650, 420, 280, 31, -80)])
+    body += rain(rng, h, 70)
     first, last = weeks[0]["contributionDays"][0]["date"], weeks[-1]["contributionDays"][-1]["date"]
     span = f"{dt.date.fromisoformat(first):%b %Y} to {dt.date.fromisoformat(last):%b %Y}"
     body += (text(866, 48, "CONTRIBUTION CITY", 20, FOG, "bold", "end", 2) + text(866, 72, span, 16, ASH, anchor="end")
-             + text(34, h - 50, "One lot per day.", 15, ASH) + text(34, h - 30, f"Tallest tower: {peak} contributions.", 15, ASH))
-    save("city.svg", panel(h, body, f"Contributions as a city, {span}. Busiest day: {peak}"))
+             + text(34, h - 50, "One lot per day.", 15, ASH) + text(34, h - 30, f"Tallest tower: {busiest} contribution{'' if busiest == 1 else 's'}.", 15, ASH))
+    defs = (f'<filter id="fog" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="22"/></filter>'
+            f'<linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="330" y1="300" x2="450" y2="88"><stop stop-color="#ff8a96" stop-opacity=".7"/>'
+            f'<stop offset=".25" stop-color="{RED}" stop-opacity=".34"/><stop offset="1" stop-color="{RED}" stop-opacity=".12"/></linearGradient>')
+    save("city.svg", panel(h, body, f"Contributions as a city, {span}. Busiest day: {busiest}", defs=defs))
 
 
 if __name__ == "__main__":

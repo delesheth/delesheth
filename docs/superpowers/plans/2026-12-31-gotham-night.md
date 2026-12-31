@@ -39,29 +39,29 @@
 - [x] Build the studio, shared noise, Batman SDF, hero shader and text layer. Preview at several phases and correct by eye.
 - [x] Render the avatar from the same head; view at 460, 200 and 40 px in a circle.
 - [x] Render the hero; `check.py hero` passes. Commit.
-- [ ] **Stop: owner approves the look of Batman, scene 1 and the avatar.**
+- [x] **Stop: owner approves the look of Batman, scene 1 and the avatar.**
 
 ### Task 2: Story scenes `signal`, `dive`, `chase`, `dawn`
 
 **Files:** Create one GLSL file per scene; add entries to the scene table in `studio.js`.
 
-- [ ] For each scene: preview at four phases, correct, render, `check.py <scene>` passes, commit.
+- [x] For each scene: preview at four phases, correct, render, `check.py <scene>` passes, commit.
 
 ### Task 3: Project scenes `delebanana`, `bflow`, `bint` and `stack`
 
 **Files:** As Task 2. Copy and the 16 technologies come from `scripts/art.py`; icons from `scripts/assets/icons.json`.
 
-- [ ] Same cycle per scene. Credits to qxbao stay visible in `bflow` and `bint`.
+- [x] Same cycle per scene. Credits to qxbao stay visible in `bflow` and `bint`.
 
 ### Task 4: Live SVGs and buttons
 
 **Files:** Modify `scripts/live.py`, `scripts/art.py`; create `scripts/test_live.py`.
 
-- [ ] Test `stats(user)` and `city(user)` with an all-zero year and a normal year: both write valid XML.
-- [ ] Add rain, fog and the signal to `city`; restyle the buttons; tests pass. Commit.
+- [x] Test `stats(user)` and `city(user)` with an all-zero year and a normal year: both write valid XML.
+- [x] Add rain, fog and the signal to `city`; restyle the buttons; tests pass. Commit.
 
 ### Task 5: README and clean-up
 
-- [ ] Assemble README in spec order; delete the generators and images it no longer uses.
-- [ ] View the page at 900 and 360 px on light and dark; check every link and the total weight. Commit.
+- [x] Assemble README in spec order; delete the generators and images it no longer uses.
+- [x] View the page at 900 and 360 px on light and dark; check every link and the total weight. Commit.
 - [ ] Show the owner; push only when told to.

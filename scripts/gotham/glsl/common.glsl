@@ -21,12 +21,13 @@ float smax(float a,float b,float k){return -smin(-a,-b,k);}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float aa(float d,float px){return clamp(.5-d/px,0.,1.);}
 
+float TWRAP=0.;                                             // towers repeat after this many cells, for scrolling rows
 // one row of gothic towers. p in units of the picture height, base at y=0. returns mask, window light, height left above
 vec3 towers(vec2 p,float seed,float cw,float lo,float hi,float lit){
   float px=1.4/uR.y,m=0.,win=0.,top=0.;
   for(int k=-1;k<=1;k++){
-    float id=floor(p.x/cw)+float(k),r=h11(id+seed*17.3),r2=h11(id*1.7+seed*5.1),r3=h11(id*2.3+seed*9.7);
-    float w=cw*(.36+.3*r2),h=mix(lo,hi,r*r),x=p.x-(id+.5+(r3-.5)*.4)*cw,ax=abs(x),d;
+    float cell=floor(p.x/cw)+float(k),id=TWRAP>0.?mod(cell,TWRAP):cell,r=h11(id+seed*17.3),r2=h11(id*1.7+seed*5.1),r3=h11(id*2.3+seed*9.7);
+    float w=cw*(.36+.3*r2),h=mix(lo,hi,r*r),x=p.x-(cell+.5+(r3-.5)*.4)*cw,ax=abs(x),d;
     d=max(ax-w,p.y-h);
     if(r2<.4){                                            // setbacks and a needle
       d=min(d,max(ax-w*.68,p.y-h-w*.55));d=min(d,max(ax-w*.36,p.y-h-w*1.05));

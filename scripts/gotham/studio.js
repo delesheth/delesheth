@@ -29,14 +29,15 @@ const draw = (p, to, set, tex = []) => {
   const at = (n) => gl.getUniformLocation(p, n); gl.uniform2f(at('uR'), to ? to.w : W, to ? to.h : H); set(at);
   tex.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(at('abc'[i]), i); }); gl.drawArrays(gl.TRIANGLES, 0, 3);
 };
-const main = program((await Promise.all(['common', 'batman', S.shader || name].map(src))).join('\n')), blur = program(BLUR), post = program(POST);
+const main = program((await Promise.all(['common', 'batman', 'figure', name].map(src))).join('\n')), blur = program(BLUR), post = program(POST);
+const icons = await (await fetch('assets/icons.json')).json();
 const A = target(W, H), q = [4, 16].map((d) => [0, 1].map(() => target(Math.ceil(W / d), Math.ceil(H / d))));
 window.at = (p) => {
   draw(main, A, (u) => { gl.uniform1f(u('uP'), p); gl.uniform1f(u('uL'), S.L); gl.uniform1f(u('uWind'), S.wind); });
   let from = A;
   q.forEach(([x, y], i) => { draw(blur, x, (u) => { gl.uniform2f(u('uD'), 1, 0); gl.uniform1f(u('uB'), i ? 0 : .38); }, [from]); draw(blur, y, (u) => { gl.uniform2f(u('uD'), 0, 1); gl.uniform1f(u('uB'), 0); }, [x]); from = y; });
   draw(post, null, (u) => gl.uniform1f(u('uB'), S.bloom), [A, q[0][1], q[1][1]]); gl.finish();
-  svg.innerHTML = S.type ? S.type(p) : '';
+  svg.innerHTML = S.type ? S.type(p, icons) : '';
 };
 await Promise.all([500, 700].map((w) => document.fonts.load(`${w} 20px Chakra`)));
 window.at(0); window.ready = true;
